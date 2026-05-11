@@ -1,25 +1,27 @@
 # AI Chat Assistant UI
 
-A modern Flutter chat interface focused on clean UI, dark mode aesthetics, and smooth messaging experience.
+A modern Flutter AI chat application built with clean architecture, animated messaging experience, and real AI integration using OpenRouter.
 
 ---
 
 ## ✨ Features
 
-- Modern dark theme
-- AI & user message bubbles
+- Modern dark mode UI
+- Real AI chat integration
+- OpenRouter API support
+- Smooth animated message bubbles
+- Typing indicator animation
+- Auto-scrolling chat
+- Reusable widget architecture
+- Clean controller-based structure
 - Responsive chat layout
-- Clean folder architecture
-- Reusable widgets
-- Smooth UI foundation for future animations
+- Modern top navigation bar
 
 ---
 
 ## 📸 Preview
 
-Chat Screen
-
-![chat screen](screenshots/ss_day1.png)
+<img width="300" src="screenshots/ss.png" />
 
 ---
 
@@ -27,9 +29,10 @@ Chat Screen
 
 - Flutter
 - Dart
-- Google Fonts
+- OpenRouter API
+- HTTP
 - Flutter Animate
-- Lottie
+- Google Fonts
 
 ---
 
@@ -39,8 +42,19 @@ Chat Screen
 lib/
 │
 ├── core/
+│   ├── constants/
+│   ├── theme/
+│   └── utils/
+│
 ├── data/
+│   └── models/
+│
 ├── features/
 │   └── chat/
-├── shared/
+│       ├── controllers/
+│       ├── screens/
+│       └── widgets/
+│
+├── services/
+│
 └── main.dart
