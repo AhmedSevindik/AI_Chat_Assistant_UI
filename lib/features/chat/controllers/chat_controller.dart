@@ -1,101 +1,80 @@
 import 'package:flutter/material.dart';
 
 import '../../../data/models/message_model.dart';
-import '../../../services/ai_service.dart';
+import '../../../Services/ai_service.dart';
 
+class ChatController extends ChangeNotifier {
+  ChatController({AiService? service}) : _service = service ?? AiService();
 
-class ChatController {
+  final AiService _service;
+  final textController = TextEditingController();
+  final scrollController = ScrollController();
+  final List<MessageModel> _messages = [];
+  bool _disposed = false;
+  bool _isLoading = false;
+  String? _error;
 
-  final TextEditingController
-  textController =
-  TextEditingController();
+  List<MessageModel> get messages => List.unmodifiable(_messages);
+  bool get isLoading => _isLoading;
+  bool get isTyping => _isLoading;
+  bool get isDemo => _service.isDemo;
+  String? get error => _error;
 
-  final ScrollController
-  scrollController =
-  ScrollController();
-
-  final List<MessageModel> messages =
-  [];
-
-  bool isTyping = false;
-
-  bool isLoading = false;
-
-  Future<void> sendMessage({
-    required VoidCallback refreshUI,
-  }) async {
-
-    if (isLoading) return;
-
-    final text =
-    textController.text.trim();
-
-    if (text.isEmpty) return;
-
-    messages.add(
-
-      MessageModel(
-        text: text,
-        isUser: true,
-      ),
-    );
-
-    isTyping = true;
-
-    isLoading = true;
-
+  Future<void> sendMessage() async {
+    if (_disposed || _isLoading || _error != null) return;
+    final text = textController.text.trim();
+    if (text.isEmpty || text.length > 4000) return;
+    _messages.add(MessageModel(text: text, isUser: true));
     textController.clear();
-
-    refreshUI();
-
-    scrollToBottom();
-
-    final aiResponse =
-    await AiService.sendMessage(
-      text,
-    );
-
-    messages.add(
-
-      MessageModel(
-        text: aiResponse,
-        isUser: false,
-      ),
-    );
-
-    isTyping = false;
-
-    isLoading = false;
-
-    refreshUI();
-
-    scrollToBottom();
+    await _requestReply();
   }
 
-  void scrollToBottom() {
+  Future<void> retry() async {
+    if (_disposed || _isLoading || _error == null) return;
+    await _requestReply();
+  }
 
-    Future.delayed(
+  Future<void> _requestReply() async {
+    _error = null;
+    _isLoading = true;
+    notifyListeners();
+    try {
+      final reply = await _service.sendMessage(List.of(_messages));
+      if (_disposed) return;
+      _messages.add(MessageModel(text: reply, isUser: false));
+    } on ChatException catch (failure) {
+      if (!_disposed) _error = failure.message;
+    } catch (_) {
+      if (!_disposed) _error = 'Unexpected error. Try again.';
+    } finally {
+      if (!_disposed) {
+        _isLoading = false;
+        notifyListeners();
+      }
+    }
+  }
 
-      const Duration(milliseconds: 100),
+  void discardFailedMessage() {
+    if (_disposed || _isLoading || _error == null) return;
+    _messages.removeLast();
+    _error = null;
+    notifyListeners();
+  }
 
-          () {
+  void clear() {
+    if (_disposed || _isLoading) return;
+    _messages.clear();
+    _error = null;
+    textController.clear();
+    notifyListeners();
+  }
 
-        if (scrollController
-            .hasClients) {
-
-          scrollController.animateTo(
-
-            scrollController
-                .position.maxScrollExtent,
-
-            duration: const Duration(
-              milliseconds: 300,
-            ),
-
-            curve: Curves.easeOut,
-          );
-        }
-      },
-    );
+  @override
+  void dispose() {
+    _disposed = true;
+    _service.close();
+    textController.dispose();
+    scrollController.dispose();
+    super.dispose();
   }
 }
