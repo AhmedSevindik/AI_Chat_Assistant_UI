@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../constants/app_colors.dart';
 
@@ -9,9 +8,6 @@ class DarkTheme {
 
     scaffoldBackgroundColor: AppColors.background,
 
-    textTheme: GoogleFonts.poppinsTextTheme(
-      ThemeData.dark().textTheme,
-    ),
 
     appBarTheme: const AppBarTheme(
       backgroundColor: Colors.transparent,
